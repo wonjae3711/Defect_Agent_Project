@@ -74,7 +74,7 @@
 
 ---
 
-## 5. 웨이퍼 빈 맵(WBM) 공간 패턴 교차 검증 (`src/day6_wafer_map.py`)
+## 5. 웨이퍼 빈 맵(WBM) 공간 패턴 교차 검증 (`src/day6_wafermap.py`)
 
 ![Day 6 웨이퍼 맵 공간 패턴 분석](./results/day6_wafer_map_analysis.png)
 
