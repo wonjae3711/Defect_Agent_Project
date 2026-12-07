@@ -71,9 +71,7 @@ for col in sensor_cols:
 
 df_mismatch = pd.DataFrame(mismatch_records).sort_values('mismatch_score', ascending=False).reset_index(drop=True)
 
-print("=" * 82)
 print("[Chamber-to-Chamber Matching] Golden Chambers vs Etch_Ch03 (400h 초과)")
-print("=" * 82)
 print(df_mismatch.head(8)[['sensor', 'golden_mean', 'ch03_aged_mean', 'z_shift', 'var_ratio', 'p_value']].to_string(index=False))
 
 # 3. 다중공선성 제거 + MCD(마스킹 방지) + Shrinkage 공분산 정규화
@@ -191,8 +189,7 @@ report_text = f"""==============================================================
 6. Post-PM 복구 검증 (Seasoning 10 Wafers):
    - 조치 후 평균 Robust MD : {post_pm_robust_mean:.2f} (Golden 95% 이내 합격률 {recovery_pass_rate:.1f}%)
    - 최종 에이전트 승인 상태: [RELEASE_HOLD] 양산 투입 재개 승인
-================================================================================
-"""
+================================================================================"""
 with open(report_path, "w", encoding="utf-8") as f:
     f.write(report_text)
 
@@ -203,7 +200,7 @@ fig, axes = plt.subplots(1, 3, figsize=(17, 5.4), dpi=300)
 fig.suptitle('Day 8 Robust Chamber Matching (MCD + Shrinkage 공분산 정규화) 및 Post-PM 검증',
              fontsize=13.5, fontweight='bold', y=0.98)
 
-# --- 패널 1: Top 8 Mismatched Sensors ---
+# 패널 1: Top 8 Mismatched Sensors
 ax1 = axes[0]
 top_df = df_mismatch.head(8).copy()
 if str(s59_col) not in top_df['sensor'].values and s59_col is not None:
@@ -217,7 +214,7 @@ ax1.set_title('1) Golden 대비 최다 이탈 센서 Top 8\n(|Z-Score Shift|, �
 ax1.set_xlabel('표준화 평균 이동 크기 (|Z-Score|)', fontsize=10)
 ax1.grid(True, axis='x', linestyle=':', alpha=0.6)
 
-# --- 패널 2: 마스킹 제거 전(Classical) vs 후(Robust MCD) 정규화 이탈 배수 비교 ---
+# 패널 2: 마스킹 제거 전(Classical) vs 후(Robust MCD) 정규화 이탈 배수 비교 
 ax2 = axes[1]
 steps_pre = np.arange(1, len(target_df) + 1)
 steps_post = np.arange(len(target_df) + 1, len(target_df) + n_seasoning + 1)
@@ -238,7 +235,7 @@ ax2.set_ylabel('Golden 95% 한계선 대비 배수 (MD / MD_95)', fontsize=10)
 ax2.grid(True, linestyle=':', alpha=0.6)
 ax2.legend(loc='upper left', fontsize=8.2)
 
-# --- 패널 3: Sensor 59 분포 복구 비교 ---
+# -패널 3: Sensor 59 분포 복구 비교 
 ax3 = axes[2]
 if s59_col is not None:
     g_s59_raw = golden_df[s59_col].dropna().values
