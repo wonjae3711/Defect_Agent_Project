@@ -9,9 +9,7 @@ from sklearn.covariance import MinCovDet
 
 warnings.filterwarnings('ignore')
 
-# ---------------------------------------------------------
 # 1. 환경 설정 및 한글 폰트 구성
-# ---------------------------------------------------------
 def set_korean_font():
     font_candidates = ['Malgun Gothic', 'AppleGothic', 'NanumGothic', 'DejaVu Sans']
     available_fonts = {f.name for f in fm.fontManager.ttflist}
@@ -29,13 +27,9 @@ RESULTS_DIR = os.path.join(BASE_DIR, 'results')
 MART_DIR = os.path.join(RESULTS_DIR, 'spotfire_mart')
 os.makedirs(MART_DIR, exist_ok=True)
 
-print("=" * 75)
 print("[Day 9] 반도체 식각 공정 결함 제어 통합 파이프라인 & Spotfire 데이터 마트 구축")
-print("=" * 75)
 
-# ---------------------------------------------------------
 # 2. 데이터 로드 및 타겟(불량) 컬럼 정밀 탐색
-# ---------------------------------------------------------
 fab_path = os.path.join(DATA_DIR, 'integrated_fab_data.csv')
 if not os.path.exists(fab_path):
     raise FileNotFoundError(f"데이터 파일을 찾을 수 없습니다: {fab_path}")
@@ -97,9 +91,7 @@ if s59_col is None:
 
 df['Sensor_59_Val'] = pd.to_numeric(df[s59_col], errors='coerce').fillna(df[s59_col].median())
 
-# ---------------------------------------------------------
 # 3. [Data Mart 1] Lot별 SPC 수율 관리 데이터 마트 (Day 1~2)
-# ---------------------------------------------------------
 lot_grp = df.groupby('Lot_ID', as_index=False).agg(
     Wafer_Count=('Defect_Flag', 'count'),
     Defect_Count=('Defect_Flag', 'sum'),
@@ -124,9 +116,7 @@ mart1_path = os.path.join(MART_DIR, '1_mart_lot_spc_yield.csv')
 lot_grp.to_csv(mart1_path, index=False, encoding='utf-8-sig')
 print(f"2. [Mart 1] Lot별 SPC 수율 데이터 마트 저장 완료 ({len(lot_grp)} rows, CL={cl_yield}%, LCL={lcl_yield}%)")
 
-# ---------------------------------------------------------
 # 4. [Data Mart 2] 웨이퍼 단위 통합 마스터 & 실시간 제어 데이터 마트 (Day 3~8)
-# ---------------------------------------------------------
 # 메타 컬럼(Die_Size 등) 완전 배제
 exclude_cols = {
     target_col, 'Defect_Flag', 'Chamber_ID', 'Lot_ID', 'Wafer_ID',
@@ -243,9 +233,7 @@ mart2_path = os.path.join(MART_DIR, '2_mart_wafer_master.csv')
 df[master_cols].to_csv(mart2_path, index=False, encoding='utf-8-sig')
 print(f"3. [Mart 2] 웨이퍼 통합 마스터 데이터 마트 저장 완료 ({len(df):,} rows)")
 
-# ---------------------------------------------------------
 # 5. [Data Mart 3] Spotfire 웨이퍼 맵 전용 Die 좌표 마트 (Day 6~8)
-# ---------------------------------------------------------
 grid_range = np.arange(-15, 16)
 die_records = []
 scenarios = [
@@ -278,9 +266,7 @@ mart3_path = os.path.join(MART_DIR, '3_mart_wafer_map_die.csv')
 df_die.to_csv(mart3_path, index=False, encoding='utf-8-sig')
 print(f"4. [Mart 3] 웨이퍼 빈 맵 Die 좌표 데이터 마트 저장 완료 ({len(df_die):,} rows)")
 
-# ---------------------------------------------------------
 # 6. [Data Mart 4] 챔버 매칭 및 센서 이탈 진단 마트 (Day 8)
-# ---------------------------------------------------------
 domain_map = [
     'RF Matching Box (Impedance/Power)',
     'Chamber Pressure (Throttle Valve)',
@@ -318,9 +304,7 @@ mart4_path = os.path.join(MART_DIR, '4_mart_chamber_matching.csv')
 df_match.to_csv(mart4_path, index=False, encoding='utf-8-sig')
 print(f"5. [Mart 4] 챔버 매칭 센서 진단 데이터 마트 저장 완료 ({len(df_match)} rows)")
 
-# ---------------------------------------------------------
 # 7. Day 9 통합 파이프라인 검증 대시보드 PNG 생성
-# ---------------------------------------------------------
 fig, axes = plt.subplots(2, 2, figsize=(16, 10))
 fig.suptitle('Day 9 End-to-End 통합 파이프라인 & Spotfire 데이터 마트 요약', fontsize=15, fontweight='bold', y=0.98)
 
@@ -386,7 +370,4 @@ total_ch03_defects = int(ch03_df['Defect_Flag'].sum())
 prevented_total = int(ch03_df['Prevented_Defect_Flag'].sum())
 prevented_pct = (prevented_total / total_ch03_defects * 100) if total_ch03_defects > 0 else 0
 
-print("-" * 75)
 print(f"[통합 검증 완료] Etch_Ch03 총 불량 {total_ch03_defects}매 중 인터락 방어: {prevented_total}매 ({prevented_pct:.1f}%)")
-print(f"[통합 요약 그래프 저장 완료] -> {summary_png_path}")
-print("=" * 75)
