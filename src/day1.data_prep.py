@@ -20,12 +20,15 @@ df_secom = pd.read_csv(secom_path)
 print("SECOM 원본:", df_secom.shape)
 print("Pass(-1) / Fail(1):", (df_secom['Pass/Fail'] == -1).sum(), "/", (df_secom['Pass/Fail'] == 1).sum())
 
-# 결측치 40% 넘는 센서 제거 후 나머지는 중앙값으로 채움
+# 결측치 40% 초과 센서 제거 후 KNNImputer(k=5)로 결측치 대치
 null_ratio = df_secom.isnull().mean()
 drop_cols = null_ratio[null_ratio > 0.4].index
 df_clean = df_secom.drop(columns=drop_cols).copy()
 
-num_cols = df_clean.select_dtypes(include=[np.number]).columns
+num_cols = df_clean.select_dtypes(include=[np.number]).columns.drop('Pass/Fail')
+imputer = KNNImputer(n_neighbors=5)
+df_clean[num_cols] = imputer.fit_transform(df_clean[num_cols])
+print("정제 후 SECOM:", df_clean.shape)
 
 # KNN Imputer(K-Nearest Neighbors Imputer, K-최근접 이웃 결측치 대치 알고리즘) 적용
 num_cols = df_clean.select_dtypes(include=[np.number]).columns.drop('Pass/Fail')
