@@ -4,7 +4,6 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# 한글 폰트 및 마이너스 기호 깨짐 방지
 plt.rcParams['font.family'] = 'Malgun Gothic'
 plt.rcParams['axes.unicode_minus'] = False
 
@@ -27,7 +26,7 @@ if pkl_path is None:
 print(f"로드된 웨이퍼 맵 파일: {os.path.basename(pkl_path)}")
 df_wm = pd.read_pickle(pkl_path)
 
-# 라벨 문자열 정리 (WM-811K 포맷 대응)
+# 라벨 문자열 정리
 def extract_label(val):
     if isinstance(val, (list, np.ndarray)):
         if len(val) == 0:
@@ -144,5 +143,3 @@ plt.tight_layout(rect=[0, 0.02, 1, 0.92])
 out_path = os.path.join(results_dir, "day6_wafer_map_analysis.png")
 plt.savefig(out_path, dpi=300)
 plt.close()
-
-print(f"\n웨이퍼 맵 분석 시각화 저장 완료: {out_path}")
