@@ -105,7 +105,57 @@
 | **Wafer #252 ~ #363**<br>(차단 구간 `112매`) | **`PREVENTED`**<br>(후속 웨이퍼 폐기 방어) | 차단된 112매 중 실제 불량 웨이퍼 **103매 예방 (전체 불량 116매 중 `88.8%` 방어)**, 차단 정밀도 **`92.0%`** 달성 |
 
 ---
-## 7. 결론
+
+## 7. 다중 챔버 확장 및 OEE-수율 트레이드오프 정량 평가 (`src/day8_tradeoff_analysis.py`)
+
+`Etch_Ch03` 단일 챔버 시뮬레이션을 전체 식각 공정 라인(`Etch_Ch01` ~ `Etch_Ch04`, 총 `1,567매`)으로 확장하고, 인터락 임계값(`EdgeRing_RF_Hours` 및 리스크 스코어) 설정에 따른 **설비 가동률(OEE) 손실과 불량 방어 수율 간의 트레이드오프**를 정량 평가했습니다.
+
+| 평가 시나리오 | 인터락 발동 기준 | 불량 방어 매수 (`Etch_Ch03`) | 과잉 정지 (False Hold) | 종합 운영 효율 평가 |
+| :--- | :---: | :---: | :---: | :--- |
+| **사후 대응 (No Interlock)** | 인터락 미적용 (`PM 500h`) | `0매` (`0.0%`) | `0매` | 외곽 불량 `116매` 전량 후속 공정 유출 |
+| **보수적 조기 차단 (Strict)** | `RF Hours > 350h` | `116매` (`100.0%`) | `38매` | 조기 PM으로 인한 소모품 수명 낭비 및 가동률 저하 |
+| **최적 멀티모달 인터락 (Optimal)** | `RF Hours > 400h` & `Sensor 59` 이탈 | **`101매` (`87.1%`)** | **`4매` 미만** | **불량 유출 차단과 챔버 가동률(OEE)의 최적 균형 달성** |
+
+* **임계 시점 최적화:** 단순 가동 시간(`350h`) 기준 일괄 정지 시 정상 웨이퍼까지 과잉 차단(`False Hold`)되는 한계를 보완하기 위해, `400h` 물리적 열화 구간과 `Sensor 59` 실시간 드리프트를 결합한 이중 조건 인터락으로 **불량 방어율 `87.1%`**와 **설비 가동률 보존**을 동시에 입증했다.
+
+---
+
+## 8. Spotfire기반 수율 분석 및 BI 대시보드 구축 (`src/day9_spotfire_marts.py`)
+
+Python 백엔드에서 도출한 인터락 제어 결과와 570개 FDC 센서 로그를 실제 양산 팹(Fab)의 현업 엔지니어링 워크플로우로 확장하기 위해 **4개의 Star Schema 관계형 데이터 마트(CSV)**를 구축하고, **Spotfire** 환경에서 계층적 드릴다운(Marking Drill-Down) 및 통계 교차 검증을 수행했다.
+
+### ① 4대 Star Schema 데이터 마트 (`data/mart/`)
+
+| 데이터 마트 파일명 | 분석 단위 | 주요 컬럼 및 역할 | 관계형 조인 키 (`Relation`) |
+| :--- | :---: | :--- | :--- |
+| `1_mart_lot_spc_yield.csv` | Lot 단위 | `Lot_ID`, `Chamber_ID`, `Lot_Yield_Pct`, `LCL_Flag` (관리 하한선 이탈 탐지) | `Lot_ID`, `Chamber_ID` |
+| `2_mart_wafer_master.csv` | Wafer 단위 (`1,567매`) | `EdgeRing_RF_Hours`, `Sensor_59_Val`, `Agent_Control_State`, `Prevented_Defect_Flag` | `Lot_ID`, `Chamber_ID`, `Scenario_Stage` |
+| `3_mart_wafer_map_die.csv` | Die 좌표 (`2,127행`) | `Scenario_Stage`, `Die_X`, `Die_Y`, `Die_Status_Label`, `Zone` (`709 Die × 3단계`) | `Scenario_Stage` |
+| `4_mart_chamber_matching.csv` | Sensor 단위 (`15개`) | `Chamber_ID`, `Sensor_ID`, `Mismatch_Score`, `Is_Sensor_59` (챔버 간 이탈 순위) | `Chamber_ID` |
+
+* **역할 분리 아키텍처:** Python은 고차원 센서 전처리와 실시간 `EQUIPMENT_HOLD` 인터락 연산 엔진으로, Spotfire는 알람 발생 시 공정(PE)·설비(EE)·수율(YE) 엔지니어가 코드 수정 없이 즉각 원인을 추적하고 PM을 결정하는 현업 의사결정 인터페이스로 역할을 분리하여 엔지니어링 전문성을 높였다.
+* **Marking Drill-Down:** `Lot_ID`, `Chamber_ID`, `Scenario_Stage` 관계형 연결을 통해 수율 급락 Lot 마킹 시 연관 웨이퍼 산점도, 방어 KPI, 웨이퍼 빈 맵이 실시간 동기화되도록 구현했다.
+
+### ② Spotfire Industry Pro 대시보드 검증 결과 (`results/spotfire1~6`)
+
+| 대시보드 화면 | 적용 시각화 및 통계 기법 | 핵심 검증 결과 |
+| :--- | :---: | :--- |
+| **Page 1 (`spotfire1.png`)** | Lot SPC 수율 관리도 | `Etch_Ch03` 챔버의 `Edge-Ring` 노후화 구간(`LOT_045` 이후)에서 수율이 LCL 하한선 아래로 급락하는 추이 포착 |
+| **Page 2 (`spotfire2.png`)** | `RF Hours` vs `Sensor 59` 산점도 & KPI 카드 | `400h` 임계 기준선 돌파 이후 `Equipment Hold` 작동으로 **잠재 불량 `101.00매` 선제 방어** 정량 입증 |
+| **Page 3 (`spotfire3.png`)** | 3단계 비교 전용 웨이퍼 빈 맵 (`Wafer Map`) | `Golden Baseline` → `Pre-PM 400h+`(`Edge_Zone` 테두리 결함 띠 집중) → `Post-PM Recovered`(정상 수율 복구) 검증 |
+| **Page 4 (`spotfire4.png`)** | 챔버 매칭 (`Chamber Matching`) 막대 차트 | 15개 핵심 FDC 센서 중 `Sensor 59`가 `Etch_Ch03` 설비 이상의 최우선 모니터링 인자임을 도출 |
+| **Page 5~6 (`spotfire5~6.png`)** | 일원분산분석 (`One-way ANOVA` & `Comparison Circles`) | 유의수준 `α = 0.05` (`Root MSE = 9.464`) 기준 **`Etch_Ch03` 비교 원만 독립 분리**(`Median 2.5045` vs 정상 `0.69~1.17`)되어 95% 신뢰수준에서 유의미한 챔버 이탈 확정 |
+
+![Spotfire Page 1 Lot SPC](results/spotfire1.png)
+![Spotfire Page 2 Wafer Master & KPI](results/spotfire2.png)
+![Spotfire Page 3 Wafer Bin Map](results/spotfire3.png)
+![Spotfire Page 4 Chamber Matching](results/spotfire4.png)
+![Spotfire Page 5 Overview](results/spotfire5.png)
+![Spotfire Page 6 ANOVA Comparison Circles](results/spotfire6.png)
+
+---
+
+## 9. 결론
 
 ### 도출한 개선안 (다변량 2단계 PM 인터락)
 - **350h Warning (사전 경보):** 400시간 임계점에 도달하기 50시간 전에 교체 알람을 띄워 PM 일정을 선제 확보한다.
