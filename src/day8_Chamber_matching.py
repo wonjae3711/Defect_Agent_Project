@@ -30,8 +30,6 @@ else:
 
 s59_candidates = ['59', 'Sensor_59', 'Sensor 59', 'sensor_59']
 s59_col = next((c for c in df_fab.columns if str(c).strip() in s59_candidates), None)
-if s59_col is None:
-    raise ValueError("데이터에서 Sensor 59 컬럼을 찾을 수 없습니다.")
 
 # 정상 챔버(Ch01, 02, 04) 기준 Sensor 59 정상 범위(평균, 표준편차) 산출
 golden_df = df_fab[df_fab['Chamber_ID'] != 'Etch_Ch03'].copy()
@@ -102,7 +100,7 @@ print(df_eval.to_string(index=False))
 csv_out = os.path.join(results_dir, "day8_tradeoff_summary.csv")
 df_eval.to_csv(csv_out, index=False, encoding="utf-8-sig")
 
-# OEE-수율 트레이드오프 직관적 비교 시각화 저장
+# OEE-수율 트레이드오프
 fig, axes = plt.subplots(1, 2, figsize=(13, 5.2), dpi=300)
 fig.suptitle('Etch 라인 인터락 시나리오별 불량 방어 수율 vs 과잉 정지(OEE 손실) 트레이드오프',
              fontsize=13, fontweight='bold', y=0.98)
