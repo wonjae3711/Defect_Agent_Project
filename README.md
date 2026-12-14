@@ -5,7 +5,7 @@
 
 단순히 Python 머신러닝 모델의 예측 정확도만 높이는 데 그치지 않고, 실제 현업 엔지니어의 문제 해결 순서(`이상 감지` → `설비 격리` → `근본 원인 분석` → `PM 기준 수립`)를 코드로 구현한 뒤, **4대 Star Schema 데이터 마트와 Spotfire 대시보드로 연동하여 통계 교차 검증 워크플로우까지 완성**하는 데 초점을 맞췄다.
 
-- **사용 데이터:** 팹(Fab) 식각 공정 센서 및 설비 이력 데이터 (1,567 Wafers)
+- **사용 데이터:** 팹(Fab) 식각 공정 센서 및 설비 이력 데이터 (1,567 Wafers), wafermap
 - **분석 환경:** Python (`pandas`, `numpy`, `scipy`, `scikit-learn`, `imbalanced-learn`, `xgboost`, `matplotlib`), **TIBCO Spotfire**
 
 ---
