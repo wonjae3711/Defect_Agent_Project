@@ -108,7 +108,7 @@
 
 ## 7. 다중 챔버 확장 및 OEE-수율 트레이드오프 정량 평가 (`src/day8_tradeoff_analysis.py`)
 
-![Day 8 OEE-수율 트레이드오프 정량평가](./results/day5_tradeoff_analysis.png)
+![Day 8 OEE-수율 트레이드오프 정량평가](./results/day8_tradeoff_analysis.png)
 
 `Etch_Ch03` 단일 챔버 시뮬레이션을 전체 식각 공정 라인(`Etch_Ch01` ~ `Etch_Ch04`, 총 `1,567매`)으로 확장하고, 인터락 임계값(`EdgeRing_RF_Hours` 및 리스크 스코어) 설정에 따른 **설비 가동률(OEE) 손실과 불량 방어 수율 간의 트레이드오프**를 정량 평가했다.
 
