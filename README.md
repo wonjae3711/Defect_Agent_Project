@@ -122,38 +122,7 @@
 
 ---
 
-## 8. Spotfire기반 수율 분석 및 BI 대시보드 구축 (`src/day9_spotfire_marts.py`)
-
-Python 백엔드에서 도출한 인터락 제어 결과와 570개 FDC 센서 로그를 실제 양산 팹(Fab)의 현업 엔지니어링 워크플로우로 확장하기 위해 **4개의 Star Schema 관계형 데이터 마트(CSV)**를 구축하고, **Spotfire** 환경에서 계층적 드릴다운(Marking Drill-Down) 및 통계 교차 검증을 수행했다.
-
-### ① 4대 Star Schema 데이터 마트
-
-| 데이터 마트 파일명 | 분석 단위 | 주요 컬럼 및 역할 | 관계형 조인 키 (`Relation`) |
-| :--- | :---: | :--- | :--- |
-| `1_mart_lot_spc_yield.csv` | Lot 단위 | `Lot_ID`, `Chamber_ID`, `Lot_Yield_Pct`, `LCL_Flag` (관리 하한선 이탈 탐지) | `Lot_ID`, `Chamber_ID` |
-| `2_mart_wafer_master.csv` | Wafer 단위 (`1,567매`) | `EdgeRing_RF_Hours`, `Sensor_59_Val`, `Agent_Control_State`, `Prevented_Defect_Flag` | `Lot_ID`, `Chamber_ID`, `Scenario_Stage` |
-| `3_mart_wafer_map_die.csv` | Die 좌표 (`2,127행`) | `Scenario_Stage`, `Die_X`, `Die_Y`, `Die_Status_Label`, `Zone` (`709 Die × 3단계`) | `Scenario_Stage` |
-| `4_mart_chamber_matching.csv` | Sensor 단위 (`15개`) | `Chamber_ID`, `Sensor_ID`, `Mismatch_Score`, `Is_Sensor_59` (챔버 간 이탈 순위) | `Chamber_ID` |
-
-* **역할 분리 아키텍처:** Python은 고차원 센서 전처리와 실시간 `EQUIPMENT_HOLD` 인터락 연산 엔진으로, Spotfire는 알람 발생 시 공정(PE)·설비(EE)·수율(YE) 엔지니어가 코드 수정 없이 즉각 원인을 추적하고 PM을 결정하는 현업 의사결정 인터페이스로 역할을 분리하여 엔지니어링 전문성을 높였다.
-* **Marking Drill-Down:** `Lot_ID`, `Chamber_ID`, `Scenario_Stage` 관계형 연결을 통해 수율 급락 Lot 마킹 시 연관 웨이퍼 산점도, 방어 KPI, 웨이퍼 빈 맵이 실시간 동기화되도록 구현했다.
-
-### ② Spotfire Industry Pro 대시보드 검증 결과 (`results/spotfire1~6`)
-
-| 대시보드 화면 | 적용 시각화 및 통계 기법 | 핵심 검증 결과 |
-| :--- | :---: | :--- |
-| **Page 1 (`spotfire1.png`)** | Lot SPC 수율 관리도 | `Etch_Ch03` 챔버의 `Edge-Ring` 노후화 구간(`LOT_045` 이후)에서 수율이 LCL 하한선 아래로 급락하는 추이 포착 |
-| **Page 2 (`spotfire2.png`)** | `RF Hours` vs `Sensor 59` 산점도 & KPI 카드 | `400h` 임계 기준선 돌파 이후 `Equipment Hold` 작동으로 **잠재 불량 `101.00매` 선제 방어** 정량 입증 |
-| **Page 3 (`spotfire3.png`)** | 3단계 비교 전용 웨이퍼 빈 맵 (`Wafer Map`) | `Golden Baseline` → `Pre-PM 400h+`(`Edge_Zone` 테두리 결함 띠 집중) → `Post-PM Recovered`(정상 수율 복구) 검증 |
-| **Page 4 (`spotfire4.png`)** | 챔버 매칭 (`Chamber Matching`) 막대 차트 | 15개 핵심 FDC 센서 중 `Sensor 59`가 `Etch_Ch03` 설비 이상의 최우선 모니터링 인자임을 도출 |
-| **Page 5~6 (`spotfire5~6.png`)** | 일원분산분석 (`One-way ANOVA` & `Comparison Circles`) | 유의수준 `α = 0.05` (`Root MSE = 9.464`) 기준 **`Etch_Ch03` 비교 원만 독립 분리**(`Median 2.5045` vs 정상 `0.69~1.17`)되어 95% 신뢰수준에서 유의미한 챔버 이탈 확정 |
-
-![Spotfire Page 1 Lot SPC](results/spotfire1.png)
-![Spotfire Page 2 Wafer Master & KPI](results/spotfire2.png)
-![Spotfire Page 3 Wafer Bin Map](results/spotfire3.png)
-![Spotfire Page 4 Chamber Matching](results/spotfire4.png)
-![Spotfire Page 5 Overview](results/spotfire5.png)
-![Spotfire Page 6 ANOVA Comparison Circles](results/spotfire6.png)
+## 8. 
 
 ---
 
