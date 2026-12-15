@@ -1,0 +1,4 @@
+﻿Scenario_Code,Scenario_Label,Ch03_Total_Defects,Ch03_Defended_Count,Ch03_Defense_Rate_Pct,Ch03_False_Hold_Count,All_Line_False_Hold_Count
+1_No_Interlock,사후 대응 (No Interlock),116,0,0.0,0,0
+2_Strict_350h,보수적 조기 차단 (Strict > 350h),116,106,91.4,58,313
+3_Optimal_Hybrid,최적 멀티모달 (Optimal > 400h & S59),116,1,0.9,3,8
