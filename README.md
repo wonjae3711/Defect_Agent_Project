@@ -1,13 +1,19 @@
-# 반도체 식각(Etch) 공정 불량 원인 분석 및 Spotfire 기반 수율 제어 시스템(2026.11.30-2026.12.18)
+# 반도체 식각(Etch) 공정 불량 원인 분석 및 Spotfire 기반 수율 제어 시스템
+> **기간:** 2026.11.30 – 2026.12.18 (3주 프로젝트)  
+> **목표 직무:** 반도체 공정기술(PE) · 설비기술(EE) · 수율관리(YE)  
+> **핵심 기술:** Python (`pandas`, `numpy`, `scipy`, `scikit-learn`, `imbalanced-learn`, `xgboost`, `shap`), Spotfire
+
+---
 
 ## 1. 프로젝트 배경 및 목표
 양산 라인에서 특정 구간 수율이 급락하는 현상이 발생했을 때, 설비·공정 센서 로그(`integrated_fab_data.csv`, 총 1,567매)만 가지고 "어느 설비가 문제인지", "왜 불량이 나는지", "언제 부품을 갈아야 막을 수 있는지"를 데이터로 직접 규명하고, 이를 실제 양산 팹(Fab) 현업 환경에서 즉시 활용할 수 있도록 시각화·검증하고자 시작한 3주 프로젝트이다.
 
 단순히 Python 머신러닝 모델의 예측 정확도만 높이는 데 그치지 않고, 실제 현업 엔지니어의 문제 해결 순서(`이상 감지` → `설비 격리` → `근본 원인 분석` → `PM 기준 수립`)를 코드로 구현한 뒤, **4대 Star Schema 데이터 마트와 Spotfire 대시보드로 연동하여 통계 교차 검증 워크플로우까지 완성**하는 데 초점을 맞췄다.
 
-- **사용 데이터:** 팹(Fab) 식각 공정 센서 및 설비 이력 데이터 (1,567 Wafers), wafermap
-- **분석 환경:** Python (`pandas`, `numpy`, `scipy`, `scikit-learn`, `imbalanced-learn`, `xgboost`, `matplotlib`), **TIBCO Spotfire**
-
+**사용 데이터:**
+  - 팹(Fab) 식각 공정 센서 및 설비 이력 데이터 (`integrated_fab_data.csv`, 1,567 Wafers)
+  - 웨이퍼 빈 맵(WBM) 실측 데이터 (`LSWMD.pkl` / `wm811k_labeled_subset.pkl`, 30,519 Wafers)
+- **분석 환경:** Python 3.x (`pandas`, `numpy`, `scipy`, `scikit-learn`, `imbalanced-learn`, `xgboost`, `shap`, `matplotlib`), **TIBCO Spotfire Industry Pro**
 ---
 
 ![반도체 식각 공정 결함 격리 종합 대시보드](./results/defect_agent_summary_dashboard.png)
@@ -122,7 +128,31 @@
 
 ---
 
-## 8. 
+## 8. Spotfire 기반 4단 드릴다운 수율 제어 대시보드 구축 (`src/day9_spotfire_pipeline.py`)
+
+![Day 9 Spotfire 현장형 4단계 드릴다운 대시보드](./results/day9_spotfire_datamart_summary.png)
+
+앞서 Python으로 도출한 분석 결과와 인터락 제어 로직을 실제 양산 팹 엔지니어(PE·EE·YE)가 즉시 활용할 수 있는 현업 표준 BI 환경으로 이관하기 위해, **4대 관계형 데이터 마트(Star Schema) 파이프라인**을 구축하고 **TIBCO Spotfire Industry Pro** 기반 4단 드릴다운 대시보드를 구현했다.
+
+### 8-1. Spotfire 연동을 위한 4대 관계형 데이터 마트 설계 (`results/spotfire_mart/`)
+대용량 원시 로그와 웨이퍼 맵의 시각화 렌더링 지연을 방지하고 차트 간 실시간 `Marking` 연동을 구현하기 위해, `Lot_ID`(25매 단위)와 `Wafer_ID`를 고유 조인 키(Primary/Foreign Key)로 설계한 4개 경량 마트를 자동 생성했다.
+
+| 마트 테이블 파일명 | 데이터 규모 | 핵심 컬럼 및 역할 | Spotfire 대시보드 연동 차트 |
+| :--- | :---: | :--- | :--- |
+| **`1_mart_lot_spc_yield.csv`** | `63 Lots` | `Lot_ID`, `Yield_Pct`, `SPC_CL(92.91%)`, `SPC_LCL(70.52%)` | **Step 1.** Lot별 수율 추이 및 LCL 이탈 구간 포착 (Line Chart) |
+| **`2_mart_wafer_master.csv`** | `1,567 Wafers` | `Wafer_ID`, `Lot_ID`, `Chamber_ID`, `EdgeRing_RF_Hours`, `Sensor_59_Val`, `Interlock_Action` | **Step 2.** 챔버별 불량 집중도(Bar Chart) 및 FDC 센서 드리프트 분포(Scatter Plot) |
+| **`3_mart_wafer_map_die.csv`** | `약 48만 Dies`<br>(`297 Wafers`) | `Wafer_ID`, `Die_X`, `Die_Y`, `Wafer_Zone`, `Die_Status`, `Map_Group` | **Step 3.** `WM-811K` 실측 다이 좌표 기반 전용 웨이퍼 빈 맵 (`Wafer Bin Map`) |
+| **`4_mart_interlock_tradeoff.csv`** | `3 Scenarios` | `Ch03_Defended_Count`, `Ch03_Defense_Rate_Pct`, `Ch03_False_Hold_Count` | **Step 4.** 인터락 전략별 불량 방어 vs 과잉 정지(`OEE` 손실) 비교 차트 |
+
+### 8-2. 물리적 인과관계 기반 `WM-811K` 실측 웨이퍼 맵 결정론적 매핑 및 4단 드릴다운
+- **결정론적(Deterministic) 실측 맵 매핑:** 전체 불량 웨이퍼(`197매`)와 대표 정상 웨이퍼(`100매`)를 무작위가 아닌 물리적 공정 상태 기준으로 분류하여 `WM-811K`(`LSWMD.pkl`) 실측 다이 좌표와 1:1 매칭했다.
+  - `Etch_Ch03` 열화 불량(`RF Hours > 350h`) → 실측 **`Edge-Ring` 불량 맵** 매핑
+  - 기타 챔버(`Ch01, 02, 04`) 우발 불량 → 실측 **`Loc` / `Random` 불량 맵** 매핑
+  - 정상 웨이퍼(`Golden`) → 실측 **`none` 정상 맵** 매핑
+- **원클릭 인과 추적 워크플로우 (`SPC → FDC → WBM → Interlock`):**
+  1. 상단 **SPC 수율 관리도**에서 `LCL(70.52%)` 하회 Lot 구간 및 **챔버별 불량 차트**에서 `Etch_Ch03` 집중 현상을 마킹한다.
+  2. 하단 **FDC 산점도**에서 `400h` 초과 및 `Sensor 59` 드리프트가 발생한 불량 웨이퍼(`Fail`) 1개를 클릭한다.
+  3. **Relations(`Wafer_ID`) 및 Marking 제한(`빈 시각화 표시`)** 연동을 통해 우하단 전용 웨이퍼 맵에 해당 웨이퍼의 실제 테두리(`Edge-Ring`) 결함 패턴 1장이 즉시 단독 출력되어, 알람 발생부터 공간 결함 확인 및 인터락 의사결정까지의 추적 과정을 하나의 화면으로 통합 검증했다.
 
 ---
 
