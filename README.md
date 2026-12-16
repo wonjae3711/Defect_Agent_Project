@@ -16,7 +16,7 @@
 - **분석 환경:** Python 3.x (`pandas`, `numpy`, `scipy`, `scikit-learn`, `imbalanced-learn`, `xgboost`, `shap`, `matplotlib`), **TIBCO Spotfire Industry Pro**
 ---
 
-![반도체 식각 공정 결함 격리 종합 대시보드](./results/defect_agent_summary_dashboard.png)
+![반도체 식각 공정 결함 격리 종합 대시보드](./results/defect_agent_day1-day4_dashboard.png)
 
 ## 2. 단계별 분석 과정 및 결과
 
