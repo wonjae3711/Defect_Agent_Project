@@ -145,6 +145,9 @@
 | **`4_mart_interlock_tradeoff.csv`** | `3 Scenarios` | `Ch03_Defended_Count`, `Ch03_Defense_Rate_Pct`, `Ch03_False_Hold_Count` | **Step 4.** 인터락 전략별 불량 방어 vs 과잉 정지(`OEE` 손실) 비교 차트 |
 
 ### 8-2. 물리적 인과관계 기반 `WM-811K` 실측 웨이퍼 맵 결정론적 매핑 및 4단 드릴다운
+![Spotfire 대시보드](./results/spotfire_screenshot1.png)
+![Spotfire 대시보드](./results/spotfire_screenshot2.png)
+
 - **결정론적(Deterministic) 실측 맵 매핑:** 전체 불량 웨이퍼(`197매`)와 대표 정상 웨이퍼(`100매`)를 무작위가 아닌 물리적 공정 상태 기준으로 분류하여 `WM-811K`(`LSWMD.pkl`) 실측 다이 좌표와 1:1 매칭했다.
   - `Etch_Ch03` 열화 불량(`RF Hours > 350h`) → 실측 **`Edge-Ring` 불량 맵** 매핑
   - 기타 챔버(`Ch01, 02, 04`) 우발 불량 → 실측 **`Loc` / `Random` 불량 맵** 매핑
